@@ -11,6 +11,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "Rez Waitlist",
   description: "Trade on perps autonomously — Cross DEX",
+  icons: { icon: "/rez.png" },
 };
 
 export default function RootLayout({
