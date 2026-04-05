@@ -17,6 +17,7 @@ export default function Hero() {
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [disclaimer, setDisclaimer] = useState(false);
+  const [twitterLoading, setTwitterLoading] = useState(false);
 
   const twitterHandle = (session?.user as { username?: string })?.username
     || session?.user?.name
@@ -96,7 +97,7 @@ export default function Hero() {
                       </svg>
                     </div>
                     <div style={{ textAlign: "left" }}>
-                      <p className="text-[20px] max-[400px]:text-[15px]" style={{ fontWeight: 600, color: "#111", lineHeight: 1.3 }}>Wallet</p>
+                      <p className="text-[17px] max-[600px]:text-[14px] max-[400px]:text-[13px]" style={{ fontWeight: 600, color: "#111", lineHeight: 1.3 }}>Wallet</p>
                       <p className="text-[15px] max-[400px]:text-[12px]" style={{ color: "rgba(0,0,0,0.4)", marginTop: 2 }}>{address ? `${address.slice(0, 6)}…${address.slice(-4)}` : "Connect to verify identity"}</p>
                     </div>
                   </div>
@@ -123,7 +124,7 @@ export default function Hero() {
                 </div>
 
                 {/* Twitter */}
-                <button style={rowStyle} onClick={() => twitterHandle ? signOut({ redirect: false }) : signIn("twitter")}>
+                <button style={rowStyle} onClick={async () => { if (twitterHandle) { signOut({ redirect: false }); } else { setTwitterLoading(true); await signIn("twitter"); setTwitterLoading(false); } }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                     <div style={iconBox}>
                       <svg width="16" height="16" fill="rgba(0,0,0,0.5)" viewBox="0 0 24 24">
@@ -131,17 +132,22 @@ export default function Hero() {
                       </svg>
                     </div>
                     <div style={{ textAlign: "left" }}>
-                      <p className="text-[20px] max-[400px]:text-[15px]" style={{ fontWeight: 600, color: "#111", lineHeight: 1.3 }}>Twitter / X</p>
+                      <p className="text-[17px] max-[600px]:text-[14px] max-[400px]:text-[13px]" style={{ fontWeight: 600, color: "#111", lineHeight: 1.3 }}>Twitter / X</p>
                       <p className="text-[15px] max-[400px]:text-[12px]" style={{ color: "rgba(0,0,0,0.4)", marginTop: 2 }}>{twitterHandle ? `@${twitterHandle}` : "Connect @handle"}</p>
                     </div>
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: 4, color: "rgba(0,0,0,0.25)", fontSize: 12 }}>
-                    <span className="max-[385px]:hidden">{twitterHandle ? "Connected" : "Connect"}</span>
-                    {twitterHandle
-                      ? <svg className="min-[386px]:hidden" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" /></svg>
-                      : <svg className="min-[386px]:hidden" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6" /></svg>
+                    {twitterLoading
+                      ? <svg className="animate-spin" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" strokeDasharray="28" strokeDashoffset="10" /></svg>
+                      : <>
+                          <span className="max-[385px]:hidden">{twitterHandle ? "Connected" : "Connect"}</span>
+                          {twitterHandle
+                            ? <svg className="min-[386px]:hidden" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" /></svg>
+                            : <svg className="min-[386px]:hidden" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6" /></svg>
+                          }
+                          <svg className="max-[385px]:hidden" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6" /></svg>
+                        </>
                     }
-                    <svg className="max-[385px]:hidden" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6" /></svg>
                   </div>
                 </button>
 
