@@ -202,7 +202,7 @@ export default function Hero() {
 
               <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 20 }}>
                 <div>
-                  <label className="text-[15px] max-[415px]:text-[11px]" style={{ ...fieldLabel, fontSize: undefined }}>Avg Monthly Perps Volume</label>
+                  <label className="text-[15px] max-[415px]:text-[11px]" style={{ color: "rgba(0,0,0,0.55)", textTransform: "uppercase", marginBottom: 6, display: "block" }}>AVG MONTHLY PERPS VOLUME</label>
                   <div style={{ position: "relative" }}>
                     <select style={fieldInput} value={volume} onChange={e => setVolume(e.target.value)}>
                       <option value="">Select range</option>
@@ -218,7 +218,7 @@ export default function Hero() {
                 </div>
                
                 <div>
-                  <label className="text-[15px] max-[415px]:text-[11px]" style={{ ...fieldLabel, fontSize: undefined }}>Primary Decentralised Exchange</label>
+                  <label className="text-[15px] max-[415px]:text-[11px]" style={{ color: "rgba(0,0,0,0.55)", textTransform: "uppercase", marginBottom: 6, display: "block" }}>PRIMARY DECENTRALISED EXCHANGE</label>
                   <input type="text" placeholder="Hyperliquid, dYdX, GMX..." style={fieldInput} value={dex} onChange={e => setDex(e.target.value)} />
                 </div>
 
@@ -229,9 +229,9 @@ export default function Hero() {
                     id="disclaimer"
                     checked={disclaimer}
                     onChange={e => setDisclaimer(e.target.checked)}
-                    style={{ marginTop: 3, cursor: "pointer", flexShrink: 0, accentColor: "#111" }}
+                    style={{ marginTop: 5, cursor: "pointer", flexShrink: 0, accentColor: "#111" }}
                   />
-                  <label htmlFor="disclaimer" style={{ fontSize: 13, color: "rgba(0,0,0,0.45)", lineHeight: 1.5, cursor: "pointer" }}>
+                  <label htmlFor="disclaimer" style={{ fontSize: 14.5, color: "rgba(0,0,0,0.45)", lineHeight: 1.5, cursor: "pointer" }}>
                     I understand that this application is in beta &amp; un-audited, interactions come with financial risks, I wish to proceed.
                   </label>
                 </div>
@@ -249,7 +249,7 @@ export default function Hero() {
               >
                 {loading ? "Submitting..." : "Request Access →"}
               </button>
-              <p style={{ textAlign: "center", fontSize: 12, color: "rgba(0,0,0,0.35)", marginTop: 10, lineHeight: 1.5 }}>
+              <p style={{ textAlign: "center", fontSize: 12, color: "#111", marginTop: 10, lineHeight: 1.5 }}>
                 Access granted manually, every submission is reviewed by the team. Please be patient.
               </p>
             </>
@@ -283,7 +283,7 @@ const inlineInput: React.CSSProperties = {
 
 const fieldLabel: React.CSSProperties = {
   display: "block", fontSize: 15, letterSpacing: "0.1em",
-  color: "rgba(0,0,0,0.35)", textTransform: "uppercase", marginBottom: 6,
+  color: "rgba(0,0,0,0.35)", textTransform: "uppercase", marginBottom: 6, fontFamily: "inherit",
 };
 
 const fieldInput: React.CSSProperties = {
