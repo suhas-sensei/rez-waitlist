@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(req: NextRequest) {
   const body = await req.json();
-  const { wallet, twitter, discord, telegram, volume, cex, dex } = body;
+  const { wallet, twitter, discord, telegram, volume, cex, dex, referral, referred_by } = body;
 
   const sheetdbUrl = process.env.SHEETDB_API_URL;
   if (!sheetdbUrl) {
@@ -13,7 +13,7 @@ export async function POST(req: NextRequest) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      data: [{ wallet, twitter, discord, telegram, volume, cex, dex, submitted_at: new Date().toISOString() }],
+      data: [{ wallet, twitter, discord, telegram, volume, cex, dex, referral, referred_by: referred_by || "", submitted_at: new Date().toISOString() }],
     }),
   });
 

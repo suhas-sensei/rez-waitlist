@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { ConnectButton } from "@rainbow-me/rainbowkit";
 import { useAccount } from "wagmi";
 import { signIn, signOut, useSession } from "next-auth/react";
@@ -14,14 +14,37 @@ export default function Hero() {
   const [volume, setVolume] = useState("");
   const [cex, setCex] = useState("");
   const [dex, setDex] = useState("");
+  const [referral, setReferral] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [disclaimer, setDisclaimer] = useState(false);
   const [twitterLoading, setTwitterLoading] = useState(false);
+  const [referredBy, setReferredBy] = useState("");
+  const [referrals, setReferrals] = useState<string[]>([]);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const ref = params.get("ref");
+    if (ref) setReferredBy(ref);
+  }, []);
 
   const twitterHandle = (session?.user as { username?: string })?.username
     || session?.user?.name
     || null;
+
+  const referralLink = typeof window !== "undefined" && address
+    ? `${window.location.origin}?ref=${address}`
+    : "";
+
+  async function fetchReferrals() {
+    if (!address) return;
+    try {
+      const res = await fetch(`/api/referrals?wallet=${address}`);
+      const data = await res.json();
+      setReferrals(data.referrals || []);
+    } catch { /* ignore */ }
+  }
 
   async function handleSubmit() {
     if (!address) return alert("Connect your wallet first.");
@@ -39,9 +62,12 @@ export default function Hero() {
           volume,
           cex,
           dex,
+          referral,
+          referred_by: referredBy,
         }),
       });
       setSubmitted(true);
+      fetchReferrals();
     } finally {
       setLoading(false);
     }
@@ -77,9 +103,58 @@ export default function Hero() {
           <div style={{ height: 1, background: "rgba(0,0,0,0.08)", marginBottom: 16 }} />
 
           {submitted ? (
-            <div style={{ textAlign: "center", padding: "40px 0" }}>
-              <p style={{ fontSize: 20, fontWeight: 700, color: "#111", marginBottom: 8 }}>You&apos;re on the list</p>
-              <p style={{ fontSize: 14, color: "rgba(0,0,0,0.4)" }}>We&apos;ll reach out when access opens up.</p>
+            <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
+              <p style={{ fontSize: 28, fontWeight: 800, color: "#111", marginBottom: 4 }}>Refer &amp; Earn</p>
+              <p style={{ fontSize: 15, color: "rgba(0,0,0,0.4)", marginBottom: 20 }}>for each friend that you invite</p>
+
+              <p style={{ fontSize: 13, color: "rgba(0,0,0,0.4)", marginBottom: 12 }}>How it works:</p>
+
+              <div style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 24 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                  <svg width="20" height="20" fill="none" stroke="rgba(0,0,0,0.5)" strokeWidth="2" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" /></svg>
+                  <p style={{ fontSize: 14, color: "#111" }}>Share your invite link</p>
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                  <svg width="20" height="20" fill="none" stroke="rgba(0,0,0,0.5)" strokeWidth="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" /></svg>
+                  <p style={{ fontSize: 14, color: "#111" }}>Your friend joins the waitlist</p>
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                  <svg width="20" height="20" fill="none" stroke="rgba(0,0,0,0.5)" strokeWidth="2" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" /></svg>
+                  <p style={{ fontSize: 14, color: "#111" }}>Earn rewards tierwise and a percent of your refered friend's profit</p>
+                </div>
+              </div>
+
+              <p style={{ fontSize: 13, color: "rgba(0,0,0,0.4)", marginBottom: 8 }}>Your invite link:</p>
+
+              <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "12px 14px", borderRadius: 12, background: "rgba(0,0,0,0.04)", border: "1px solid rgba(0,0,0,0.06)", marginBottom: 20 }}>
+                <svg width="16" height="16" fill="none" stroke="rgba(0,0,0,0.35)" strokeWidth="2" viewBox="0 0 24 24"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71" /></svg>
+                <p style={{ flex: 1, fontSize: 13, color: "rgba(0,0,0,0.5)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{referralLink}</p>
+                <button
+                  onClick={() => { navigator.clipboard.writeText(referralLink); setCopied(true); setTimeout(() => setCopied(false), 2000); }}
+                  style={{ padding: "6px 16px", borderRadius: 8, border: "none", background: "#111", color: "#fff", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap" }}
+                >
+                  {copied ? "Copied!" : "Copy Link"}
+                </button>
+              </div>
+
+              <div style={{ height: 1, background: "rgba(0,0,0,0.08)", marginBottom: 16 }} />
+
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+                <p style={{ fontSize: 13, fontWeight: 600, color: "#111", textTransform: "uppercase", letterSpacing: "0.1em" }}>Your Referrals</p>
+                <span style={{ fontSize: 13, fontWeight: 700, color: "#111" }}>{referrals.length}</span>
+              </div>
+              {referrals.length === 0 ? (
+                <p style={{ fontSize: 13, color: "rgba(0,0,0,0.35)" }}>No referrals yet — share your link above</p>
+              ) : (
+                <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                  {referrals.map((addr, i) => (
+                    <div key={i} style={{ ...rowStyle, cursor: "default", padding: "10px 14px" }}>
+                      <span style={{ fontSize: 13, color: "#111", fontFamily: "monospace" }}>{addr.slice(0, 6)}...{addr.slice(-4)}</span>
+                      <span style={{ fontSize: 11, color: "rgba(0,0,0,0.3)" }}>#{i + 1}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           ) : (
             <>
@@ -220,6 +295,13 @@ export default function Hero() {
                 <div>
                   <label className="text-[15px] max-[415px]:text-[11px]" style={{ color: "rgba(0,0,0,0.55)", textTransform: "uppercase", marginBottom: 6, display: "block" }}>PRIMARY DECENTRALISED EXCHANGE</label>
                   <input type="text" placeholder="Hyperliquid, dYdX, GMX..." style={fieldInput} value={dex} onChange={e => setDex(e.target.value)} />
+                </div>
+
+           
+
+                <div>
+                  <label className="text-[15px] max-[415px]:text-[11px]" style={{ color: "rgba(0,0,0,0.55)", textTransform: "uppercase", marginBottom: 6, display: "block" }}>WHO SHOULD WE ONBOARD?</label>
+                  <input type="text" placeholder="@twitter handle of someone who should be on Rez" style={fieldInput} value={referral} onChange={e => setReferral(e.target.value)} />
                 </div>
 
                 {/* Disclaimer */}
